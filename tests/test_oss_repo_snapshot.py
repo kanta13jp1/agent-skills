@@ -1,0 +1,74 @@
+"""Unit tests for oss_repo_snapshot.py using injected mock HTTP responses."""
+
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "skills" / "primary-source-oss-review" / "scripts"))
+import oss_repo_snapshot  # noqa: E402
+
+
+class TestOssRepoSnapshot(unittest.TestCase):
+    def test_watchers_uses_subscribers_count_not_watchers_count(self) -> None:
+        mock_payload = {
+            "full_name": "example/tool",
+            "html_url": "https://github.com/example/tool",
+            "description": "Demo repo",
+            "stargazers_count": 999,
+            "watchers_count": 999,
+            "subscribers_count": 7,
+            "forks_count": 42,
+            "open_issues_count": 3,
+            "license": {"spdx_id": "MIT"},
+            "archived": False,
+            "pushed_at": "2026-11-30T10:00:00Z",
+            "default_branch": "main",
+        }
+
+        snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "https://github.com/example/tool",
+            http_get=lambda _url: json.dumps(mock_payload),
+        )
+        self.assertEqual(snap["status"], "ok")
+        self.assertEqual(snap["stars"], 999)
+        self.assertEqual(snap["watchers"], 7)
+        self.assertEqual(snap["forks"], 42)
+        self.assertEqual(snap["license_spdx"], "MIT")
+
+    def test_archived_and_missing_license_handling(self) -> None:
+        mock_payload = {
+            "full_name": "example/legacy",
+            "html_url": "https://github.com/example/legacy",
+            "stargazers_count": 10,
+            "subscribers_count": 2,
+            "forks_count": 1,
+            "license": None,
+            "archived": True,
+            "pushed_at": "2024-01-01T00:00:00Z",
+        }
+        snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "example/legacy",
+            http_get=lambda _url: json.dumps(mock_payload),
+        )
+        self.assertTrue(snap["archived"])
+        self.assertEqual(snap["license_spdx"], "NONE")
+
+        md = oss_repo_snapshot.render_markdown_table([snap])
+        self.assertIn("[example/legacy](https://github.com/example/legacy)", md)
+        self.assertIn("| 10 | 2 | 1 | NONE | yes | 2024-01-01 |", md)
+
+    def test_url_normalization(self) -> None:
+        self.assertEqual(
+            oss_repo_snapshot.normalize_repo_slug("https://github.com/owner/repo.git/"),
+            "owner/repo",
+        )
+        with self.assertRaises(ValueError):
+            oss_repo_snapshot.normalize_repo_slug("not-a-repo")
+
+
+if __name__ == "__main__":
+    unittest.main()
