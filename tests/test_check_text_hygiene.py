@@ -47,6 +47,22 @@ class TestCheckTextHygiene(unittest.TestCase):
             (root / "clean.py").write_bytes(b"print('ok')\n")
             self.assertEqual(check_text_hygiene.main([str(root)]), 0)
 
+    def test_detects_utf16be_bom_and_respects_allow_crlf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            be_file = root / "be.md"
+            crlf_md = root / "win.md"
+            be_file.write_bytes(b"\xfe\xff\x00#\x00 \x00O\x00K")
+            crlf_md.write_bytes(b"# Note\r\nLine\r\n")
+
+            be_report = check_text_hygiene.audit_paths([be_file])
+            self.assertEqual(be_report["status"], "fail")
+            self.assertEqual([f["code"] for f in be_report["findings"]], ["utf16be_bom"])
+
+            crlf_allowed = check_text_hygiene.audit_paths([crlf_md], allow_crlf=True)
+            self.assertEqual(crlf_allowed["status"], "pass")
+            self.assertEqual(crlf_allowed["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
