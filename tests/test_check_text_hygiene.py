@@ -63,6 +63,37 @@ class TestCheckTextHygiene(unittest.TestCase):
             self.assertEqual(crlf_allowed["status"], "pass")
             self.assertEqual(crlf_allowed["findings"], [])
 
+    def test_skips_ignored_dirs_and_handles_missing_paths_json(self) -> None:
+        import json
+        from io import StringIO
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            nm = root / "node_modules" / "pkg"
+            nm.mkdir(parents=True)
+            (nm / "ignored.json").write_bytes(b"\xef\xbb\xbf{}")
+            (root / "valid.ts").write_bytes(b"export const x = 1;\n")
+
+            buf = StringIO()
+            orig = sys.stdout
+            try:
+                sys.stdout = buf
+                rc = check_text_hygiene.main([str(root), "--json"])
+            finally:
+                sys.stdout = orig
+            self.assertEqual(rc, 0)
+            parsed = json.loads(buf.getvalue())
+            self.assertEqual(parsed["status"], "pass")
+            self.assertEqual(parsed["scanned_files"], 1)
+
+            err_buf = StringIO()
+            orig_err = sys.stderr
+            try:
+                sys.stderr = err_buf
+                rc_missing = check_text_hygiene.main([str(root / "does_not_exist")])
+            finally:
+                sys.stderr = orig_err
+            self.assertEqual(rc_missing, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
