@@ -105,5 +105,24 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertIn("| 0 | 0 | 0 | MIT | no | 2026-12-14 |", md)
 
 
+    def test_render_markdown_table_archived_flag_and_date_slicing(self) -> None:
+        mock_payload = {
+            "full_name": "kanta13jp1/archived-demo",
+            "html_url": "https://github.com/kanta13jp1/archived-demo",
+            "stargazers_count": 3,
+            "subscribers_count": 2,
+            "forks_count": 1,
+            "license": {"spdx_id": "Apache-2.0"},
+            "archived": True,
+            "pushed_at": "2026-12-15T01:25:00Z",
+        }
+        snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "kanta13jp1/archived-demo",
+            http_get=lambda _url: json.dumps(mock_payload),
+        )
+        md = oss_repo_snapshot.render_markdown_table([snap])
+        self.assertIn("| 3 | 2 | 1 | Apache-2.0 | yes | 2026-12-15 |", md)
+
+
 if __name__ == "__main__":
     unittest.main()
