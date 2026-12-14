@@ -79,6 +79,11 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertIn("`example/missing`", md)
         self.assertNotIn("with-pipe |", md)
 
+    def test_normalize_repo_slug_rejects_traversal_and_unsafe_schemes(self) -> None:
+        for bad in ("javascript:alert(1)", "../escape/repo", "owner/repo/extra", ""):
+            with self.assertRaises(ValueError):
+                oss_repo_snapshot.normalize_repo_slug(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
