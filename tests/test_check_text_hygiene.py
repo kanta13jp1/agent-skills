@@ -94,6 +94,20 @@ class TestCheckTextHygiene(unittest.TestCase):
                 sys.stderr = orig_err
             self.assertEqual(rc_missing, 2)
 
+    def test_empty_file_and_nested_clean_json_with_strict_ps1(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            empty_md = root / "empty.md"
+            empty_md.write_bytes(b"")
+            nested = root / "sub" / "ok.ps1"
+            nested.parent.mkdir(parents=True)
+            nested.write_bytes(b"\xef\xbb\xbf$ErrorActionPreference = 'Stop'\r\n")
+
+            rep = check_text_hygiene.audit_paths([root], strict_ps1=True)
+            self.assertEqual(rep["status"], "pass")
+            self.assertEqual(rep["scanned_files"], 2)
+            self.assertEqual(rep["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
