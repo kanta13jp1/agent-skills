@@ -69,6 +69,16 @@ class TestOssRepoSnapshot(unittest.TestCase):
         with self.assertRaises(ValueError):
             oss_repo_snapshot.normalize_repo_slug("not-a-repo")
 
+    def test_error_status_rendering_escapes_pipe_characters(self) -> None:
+        err_snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "example/missing",
+            http_get=lambda _u: "not-json|with-pipe",
+        )
+        self.assertEqual(err_snap["status"], "error")
+        md = oss_repo_snapshot.render_markdown_table([err_snap])
+        self.assertIn("`example/missing`", md)
+        self.assertNotIn("with-pipe |", md)
+
 
 if __name__ == "__main__":
     unittest.main()
