@@ -130,5 +130,13 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertIn("|---|---:|---:|---:|---|---|---|", md)
 
 
+    def test_repo_python_and_markdown_files_have_no_utf8_bom(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel_dir in ('scripts', 'tests'):
+            for f in (root / rel_dir).rglob('*'):
+                if f.is_file() and f.suffix.lower() in {'.py', '.md', '.json'}:
+                    self.assertFalse(f.read_bytes().startswith(b'\xef\xbb\xbf'), f'BOM found in {f}')
+
+
 if __name__ == "__main__":
     unittest.main()
