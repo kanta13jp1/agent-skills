@@ -124,5 +124,11 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertIn("| 3 | 2 | 1 | Apache-2.0 | yes | 2026-12-15 |", md)
 
 
+    def test_render_markdown_table_empty_snapshot_list_renders_header(self) -> None:
+        md = oss_repo_snapshot.render_markdown_table([])
+        self.assertIn("| Repository |", md)
+        self.assertIn("|---|---:|---:|---:|---|---|---|", md)
+
+
 if __name__ == "__main__":
     unittest.main()
