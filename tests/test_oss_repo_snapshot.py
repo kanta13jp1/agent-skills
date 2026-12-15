@@ -138,5 +138,11 @@ class TestOssRepoSnapshot(unittest.TestCase):
                     self.assertFalse(f.read_bytes().startswith(b'\xef\xbb\xbf'), f'BOM found in {f}')
 
 
+    def test_snapshot_dict_handles_empty_optional_fields_gracefully(self) -> None:
+        row = oss_repo_snapshot.render_markdown_table([])
+        self.assertNotIn('None', row)
+        self.assertTrue(row.startswith('|'))
+
+
 if __name__ == "__main__":
     unittest.main()
