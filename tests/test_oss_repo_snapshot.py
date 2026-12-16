@@ -144,5 +144,13 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertTrue(row.startswith('|'))
 
 
+    def test_repo_json_files_parse_cleanly_without_crlf_trailing_issues(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for f in root.rglob('*.json'):
+            if '.git' in f.parts or 'node_modules' in f.parts:
+                continue
+            json.loads(f.read_text(encoding='utf-8'))
+
+
 if __name__ == "__main__":
     unittest.main()
