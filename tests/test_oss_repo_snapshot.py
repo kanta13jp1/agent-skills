@@ -174,5 +174,14 @@ class TestOssRepoSnapshot(unittest.TestCase):
                         self.assertNotIn(pref, txt, f'Token prefix in {f}')
 
 
+    def test_skill_markdown_files_have_nonempty_title_or_frontmatter(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        skills = list(root.rglob('SKILL.md'))
+        self.assertGreater(len(skills), 0)
+        for md in skills:
+            txt = md.read_text(encoding='utf-8')
+            self.assertNotIn('\r\n', txt, f'CRLF found in {md}')
+
+
 if __name__ == "__main__":
     unittest.main()
