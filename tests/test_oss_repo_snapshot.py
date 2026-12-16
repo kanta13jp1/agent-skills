@@ -160,5 +160,19 @@ class TestOssRepoSnapshot(unittest.TestCase):
             self.assertGreater(len(raw.decode('utf-8').strip()), 50, str(md))
 
 
+    def test_repo_files_contain_no_embedded_github_tokens(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        prefixes = ('ghp' + '_', 'github_pat' + '_')
+        for rel_dir in ('scripts', 'docs'):
+            d = root / rel_dir
+            if not d.exists():
+                continue
+            for f in d.rglob('*'):
+                if f.is_file() and f.suffix.lower() in {'.py', '.md', '.json'}:
+                    txt = f.read_text(encoding='utf-8', errors='ignore')
+                    for pref in prefixes:
+                        self.assertNotIn(pref, txt, f'Token prefix in {f}')
+
+
 if __name__ == "__main__":
     unittest.main()
