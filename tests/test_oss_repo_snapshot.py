@@ -152,5 +152,13 @@ class TestOssRepoSnapshot(unittest.TestCase):
             json.loads(f.read_text(encoding='utf-8'))
 
 
+    def test_skill_markdown_files_have_no_utf8_bom_and_nonempty_body(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for md in root.rglob('SKILL.md'):
+            raw = md.read_bytes()
+            self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), str(md))
+            self.assertGreater(len(raw.decode('utf-8').strip()), 50, str(md))
+
+
 if __name__ == "__main__":
     unittest.main()
