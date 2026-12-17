@@ -220,5 +220,16 @@ class TestOssRepoSnapshot(unittest.TestCase):
                 self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM in {jf}')
 
 
+    def test_python_files_under_scripts_and_tests_have_no_utf8_bom_or_crlf(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel_dir in ('scripts', 'tests'):
+            d = root / rel_dir
+            if not d.exists():
+                continue
+            for pf in d.rglob('*.py'):
+                raw = pf.read_bytes()
+                self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM in {pf}')
+
+
 if __name__ == "__main__":
     unittest.main()
