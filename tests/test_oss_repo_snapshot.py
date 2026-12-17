@@ -183,5 +183,11 @@ class TestOssRepoSnapshot(unittest.TestCase):
             self.assertNotIn('\r\n', txt, f'CRLF found in {md}')
 
 
+    def test_no_utf8_bom_in_skill_markdown_files(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for md in root.rglob('SKILL.md'):
+            self.assertFalse(md.read_bytes().startswith(b'\xef\xbb\xbf'), f'BOM found in {md}')
+
+
 if __name__ == "__main__":
     unittest.main()
