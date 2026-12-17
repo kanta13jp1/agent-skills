@@ -242,5 +242,14 @@ class TestOssRepoSnapshot(unittest.TestCase):
                 self.assertNotIn('shell=True', src, f'shell=True in {pf}')
 
 
+    def test_plugins_manifest_version_is_valid_semver(self) -> None:
+        import json, re
+        root = Path(__file__).resolve().parents[1]
+        for pj in root.rglob('plugin.json'):
+            data = json.loads(pj.read_text(encoding='utf-8-sig'))
+            ver = str(data.get('version') or '')
+            self.assertRegex(ver, r'^\d+\.\d+\.\d+$', f'Invalid SemVer in {pj}: {ver}')
+
+
 if __name__ == "__main__":
     unittest.main()
