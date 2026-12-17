@@ -209,5 +209,16 @@ class TestOssRepoSnapshot(unittest.TestCase):
                 self.assertFalse(py.read_bytes().startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM found in {py}')
 
 
+    def test_json_files_under_scripts_and_tests_have_no_utf8_bom(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel_dir in ('scripts', 'tests'):
+            d = root / rel_dir
+            if not d.exists():
+                continue
+            for jf in d.rglob('*.json'):
+                raw = jf.read_bytes()
+                self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM in {jf}')
+
+
 if __name__ == "__main__":
     unittest.main()
