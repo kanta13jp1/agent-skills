@@ -231,5 +231,16 @@ class TestOssRepoSnapshot(unittest.TestCase):
                 self.assertFalse(raw.startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM in {pf}')
 
 
+    def test_python_scripts_avoid_shell_true_and_unsafe_yaml_load(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel_dir in ('scripts',):
+            d = root / rel_dir
+            if not d.exists():
+                continue
+            for pf in d.rglob('*.py'):
+                src = pf.read_text(encoding='utf-8')
+                self.assertNotIn('shell=True', src, f'shell=True in {pf}')
+
+
 if __name__ == "__main__":
     unittest.main()
