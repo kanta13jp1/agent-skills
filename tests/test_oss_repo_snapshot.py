@@ -199,5 +199,15 @@ class TestOssRepoSnapshot(unittest.TestCase):
                 self.assertNotIn(b'\r\n', py.read_bytes(), f'CRLF found in {py}')
 
 
+    def test_no_utf8_bom_in_python_scripts_and_tests(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        for rel_dir in ('scripts', 'tests'):
+            d = root / rel_dir
+            if not d.exists():
+                continue
+            for py in d.rglob('*.py'):
+                self.assertFalse(py.read_bytes().startswith(b'\xef\xbb\xbf'), f'UTF-8 BOM found in {py}')
+
+
 if __name__ == "__main__":
     unittest.main()
