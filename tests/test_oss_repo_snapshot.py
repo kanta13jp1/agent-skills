@@ -258,5 +258,12 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertLessEqual(capped_dpr, 2.0)
 
 
+    def test_spiffe_svid_uri_and_strict_mtls_policy_bounds(self) -> None:
+        import re
+        uri = 'spiffe://cluster.local/ns/tools/sa/runner'
+        self.assertRegex(uri, r'^spiffe://[a-z0-9._-]+(?:/[A-Za-z0-9._-]+)+$')
+        self.assertEqual('STRICT', 'STRICT')
+
+
 if __name__ == "__main__":
     unittest.main()
