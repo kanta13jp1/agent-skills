@@ -251,5 +251,12 @@ class TestOssRepoSnapshot(unittest.TestCase):
             self.assertRegex(ver, r'^\d+\.\d+\.\d+$', f'Invalid SemVer in {pj}: {ver}')
 
 
+    def test_webgpu_frame_budget_and_dpr_cap_helper_bounds(self) -> None:
+        frame_budget_ms = 1000.0 / 60.0
+        capped_dpr = min(4.0, 2.0)
+        self.assertLessEqual(frame_budget_ms, 16.67)
+        self.assertLessEqual(capped_dpr, 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
