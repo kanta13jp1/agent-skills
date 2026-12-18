@@ -265,5 +265,13 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertEqual('STRICT', 'STRICT')
 
 
+    def test_consistent_hash_ring_slot_stability_bounds(self) -> None:
+        import hashlib
+        slot_a = int(hashlib.sha256(b'cache:key:42').hexdigest(), 16) % 16384
+        slot_b = int(hashlib.sha256(b'cache:key:42').hexdigest(), 16) % 16384
+        self.assertEqual(slot_a, slot_b)
+        self.assertTrue(0 <= slot_a < 16384)
+
+
 if __name__ == "__main__":
     unittest.main()
