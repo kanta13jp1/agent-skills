@@ -273,5 +273,21 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertTrue(0 <= slot_a < 16384)
 
 
+    def test_pg_duplicate_index_signature_detector(self) -> None:
+        defs = [
+            ('idx_a', 'btree', ('user_id', 'created_at')),
+            ('idx_b', 'btree', ('user_id', 'created_at')),
+            ('idx_c', 'gin', ('tags',)),
+        ]
+        seen = set()
+        dups = []
+        for name, method, cols in defs:
+            sig = (method, cols)
+            if sig in seen:
+                dups.append(name)
+            seen.add(sig)
+        self.assertEqual(dups, ['idx_b'])
+
+
 if __name__ == "__main__":
     unittest.main()
