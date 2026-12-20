@@ -1,6 +1,10 @@
 # Agent Skills by kanta13jp1（日本語ガイド）
 
-[English README (README.md)](./README.md) | [MIT License](./LICENSE) | [Contributing](./CONTRIBUTING.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![CI](https://github.com/kanta13jp1/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/kanta13jp1/agent-skills/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kanta13jp1/agent-skills)](https://github.com/kanta13jp1/agent-skills/releases)
+
+[English README (README.md)](./README.md) | [MIT License](./LICENSE) | [Contributing](./CONTRIBUTING.md) | [Changelog](./CHANGELOG.md)
 
 **Claude Code**・**OpenAI Codex**・**Google Antigravity**・**Gemini CLI**・**Cursor** など主要なコーディングエージェントでそのまま使える、**実行可能な決定論スクリプト付き Agent Skills（`SKILL.md`）集**です。
 
@@ -45,6 +49,8 @@ python -B skills/primary-source-oss-review/scripts/oss_repo_snapshot.py \
 ```
 
 ## テスト実行
+
+最新リリース: **`v0.2.0`**（詳細は [CHANGELOG.md](./CHANGELOG.md)）— Ubuntu / Windows CI にて **38 件の決定論的契約テスト**が全通過しています。
 
 ```bash
 python -B -m unittest discover -s tests -v

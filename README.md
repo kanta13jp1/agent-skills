@@ -1,6 +1,8 @@
 # Agent Skills by kanta13jp1
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![CI](https://github.com/kanta13jp1/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/kanta13jp1/agent-skills/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kanta13jp1/agent-skills)](https://github.com/kanta13jp1/agent-skills/releases)
 [![Standard: SKILL.md](https://img.shields.io/badge/Standard-SKILL.md-black.svg)](./CONTRIBUTING.md)
 [![Python: 3.10+ Zero Deps](https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-green.svg)](#quickstart)
 
@@ -73,6 +75,8 @@ python -B skills/primary-source-oss-review/scripts/oss_repo_snapshot.py \
 *(Uses `subscribers_count` for Watchers rather than GitHub's legacy `watchers_count` alias which mirrors `stargazers_count`.)*
 
 ## Running Tests
+
+Latest release: **`v0.2.0`** (see [CHANGELOG.md](./CHANGELOG.md)) — verified with **38 deterministic contract tests** across Ubuntu and Windows CI.
 
 ```bash
 python -B -m unittest discover -s tests -v
