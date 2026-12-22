@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+### Added
+- Contract test verifying public documentation (`README.md`, `README.ja.md`, `CHANGELOG.md`) contains no raw local absolute Windows paths (`tests/test_oss_repo_snapshot.py`).
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

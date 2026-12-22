@@ -289,5 +289,16 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertEqual(dups, ['idx_b'])
 
 
+    def test_public_docs_contain_no_raw_local_paths(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        import re
+        pat = re.compile(r'(?<![A-Za-z0-9+.-])[A-Za-z]:[\\/]')
+        for f in (root / 'README.md', root / 'README.ja.md', root / 'CHANGELOG.md'):
+            if not f.is_file():
+                continue
+            cleaned = re.sub(r'https?://\S+', '', f.read_text(encoding='utf-8'))
+            self.assertIsNone(pat.search(cleaned), f'Local path in {f.name}')
+
+
 if __name__ == "__main__":
     unittest.main()
