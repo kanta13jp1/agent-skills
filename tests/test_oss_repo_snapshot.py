@@ -299,6 +299,14 @@ class TestOssRepoSnapshot(unittest.TestCase):
             cleaned = re.sub(r'https?://\S+', '', f.read_text(encoding='utf-8'))
             self.assertIsNone(pat.search(cleaned), f'Local path in {f.name}')
 
+    def test_fetch_repo_snapshot_rejects_malformed_json_gracefully(self) -> None:
+        snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "kanta13jp1/agent-skills",
+            http_get=lambda _u: "{broken-json",
+        )
+        self.assertEqual(snap["status"], "error")
+        self.assertIsNone(snap.get("stars"))
+
 
 if __name__ == "__main__":
     unittest.main()
