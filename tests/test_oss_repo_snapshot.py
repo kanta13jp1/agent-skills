@@ -308,5 +308,18 @@ class TestOssRepoSnapshot(unittest.TestCase):
         self.assertIsNone(snap.get("stars"))
 
 
+    def test_fetch_repo_snapshot_preserves_none_on_http_error(self) -> None:
+        def fail_get(_url: str) -> str:
+            raise RuntimeError("network timeout")
+
+        snap = oss_repo_snapshot.fetch_repo_snapshot(
+            "kanta13jp1/agent-skills",
+            http_get=fail_get,
+        )
+        self.assertEqual(snap["status"], "error")
+        self.assertIsNone(snap.get("stars"))
+        self.assertIsNone(snap.get("forks"))
+        self.assertIsNone(snap.get("watchers"))
+
 if __name__ == "__main__":
     unittest.main()
